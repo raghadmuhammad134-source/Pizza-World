@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza World | Gourmet Recipes</title>
+    <style>
+        /* CSS - Styling the experience */
+        :root {
+            --primary: #ff4757;
+            --secondary: #ffa502;
+            --dark: #2f3542;
+            --light: #f1f2f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e272e;
+            color: var(--light);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=80');
+            background-size: cover;
+            background-position: center;
+            text-align: center;
+            padding: 100px 20px;
+            color: white;
+        }
+
+        h1 { font-size: 3.5rem; margin-bottom: 10px; color: var(--secondary); }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Filter Buttons */
+        .controls {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: white;
+            padding: 10px 25px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: 0.3s;
+        }
+
+        .btn:hover, .btn.active {
+            background: var(--primary);
+        }
+
+        /* Recipe Grid */
+        .pizza-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .pizza-card {
+            background: var(--dark);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .pizza-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .pizza-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .pizza-info {
+            padding: 20px;
+        }
+
+        .pizza-info h3 {
+            margin-top: 0;
+            color: var(--secondary);
+        }
+
+        .ingredients {
+            font-size: 0.9rem;
+            color: #ced4da;
+            margin-bottom: 15px;
+        }
+
+        .recipe-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Modal styling */
+        #recipeModal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.9);
+        }
+
+        .modal-content {
+            background: #2f3542;
+            margin: 5% auto;
+            padding: 30px;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px; top: 10px;
+            font-size: 28px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Pizza World</h1>
+    <p>Discover the art of the perfect slice</p>
+</header>
+
+<div class="container">
+    <div class="controls">
+        <button class="btn active" onclick="filterPizza('all')">All</button>
+        <button class="btn" onclick="filterPizza('classic')">Classic</button>
+        <button class="btn" onclick="filterPizza('specialty')">Specialty</button>
+        <button class="btn" onclick="filterPizza('veggie')">Veggie</button>
+    </div>
+
+    <div class="pizza-grid" id="pizzaGrid">
+        </div>
+</div>
+
+<div id="recipeModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle"></h2>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // JavaScript - Handling Data and Interactions
+    const pizzas = [
+        {
+            name: "Margherita",
+            category: "classic",
+            ingredients: "San Marzano tomatoes, Fresh Mozzarella, Basil, Olive Oil",
+            recipe: "1. Roll out dough. 2. Spread thin layer of tomato sauce. 3. Add mozzarella chunks. 4. Bake at 500°F for 8-10 mins. 5. Add fresh basil and oil.",
+            img: "https://images.unsplash.com/photo-1574071318508-1cdbad80ad38?auto=format&fit=crop&w=500&q=60"
+        },
+        {
+            name: "Pepperoni Passion",
+            category: "classic",
+            ingredients: "Pepperoni, Mozzarella, Tomato Sauce, Oregano",
+            recipe: "1. Prep dough. 2. Heavy sauce layer. 3. Add mozzarella. 4. Overlap pepperoni slices across the top. 5. Bake until crispy edges appear.",
+            img: "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=500&q=60"
+        },
+        {
+            name: "Garden Veggie",
+            category: "veggie",
+            ingredients: "Bell Peppers, Onions, Mushrooms, Black Olives, Spinach",
+            recipe: "1. Sauté mushrooms and peppers slightly first. 2. Top sauced dough with cheese and all vegetables. 3. Bake until golden.",
+            img: "https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=500&q=60"
+        },
+        {
+            name: "BBQ Chicken",
+            category: "specialty",
+            ingredients: "Grilled Chicken, BBQ Sauce, Red Onions, Cilantro",
+            recipe: "1. Replace tomato sauce with BBQ sauce. 2. Add mozzarella and pre-cooked chicken. 3. Add red onions. 4. Bake, then garnish with fresh cilantro.",
+            img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=60"
+        }
+    ];
+
+    function displayPizzas(filter = 'all') {
+        const grid = document.getElementById('pizzaGrid');
+        grid.innerHTML = '';
+
+        pizzas.forEach(pizza => {
+            if(filter === 'all' || pizza.category === filter) {
+                const card = `
+                    <div class="pizza-card">
+                        <div class="pizza-image" style="background-image: url('${pizza.img}')"></div>
+                        <div class="pizza-info">
+                            <h3>${pizza.name}</h3>
+                            <p class="ingredients"><strong>Ingredients:</strong> ${pizza.ingredients}</p>
+                            <button class="recipe-btn" onclick="openRecipe('${pizza.name}')">View Recipe</button>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            }
+        });
+    }
+
+    function filterPizza(category) {
+        // Update active button
+        const buttons = document.querySelectorAll('.btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        displayPizzas(category);
+    }
+
+    function openRecipe(name) {
+        const pizza = pizzas.find(p => p.name === name);
+        document.getElementById('modalTitle').innerText = pizza.name;
+        document.getElementById('modalBody').innerHTML = `<p>${pizza.recipe}</p>`;
+        document.getElementById('recipeModal').style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById('recipeModal').style.display = "none";
+    }
+
+    // Initialize
+    displayPizzas();
+
+    // Close modal if clicking outside content
+    window.onclick = function(event) {
+        const modal = document.getElementById('recipeModal');
+        if (event.target == modal) modal.style.display = "none";
+    }
+</script>
+
+</body>
+</html>
